@@ -1,0 +1,44 @@
+# PubMed Ingestion Configuration
+# 
+# Example usage:
+#   bra ingest pubmed-c ingest_config.yaml --out results/
+#   bra --cursor results/cursor.json --out results/
+#
+sources:
+  pubmed:
+    # Search query structure
+    query:
+      must:
+        - "cancer"
+        - "lung cancer"
+        - "small cell lung cancer"
+      should:
+        - "osimertinib"
+        - "resistance"
+        - "refractory"
+        - "drug resistance"
+
+    since: "2024-01-01"
+    #until: "2024-01-01"
+    
+    # Date range filters (optional)
+    # since: "2025-01-01"
+    # until: "2024-12-31" 
+    
+    # Article types to include (optional)
+    article_types:
+      - "Journal Article"
+    #  - "Review"
+    #  - "Clinical Trial"
+    
+    # Rate limiting
+    rate_limit_per_sec: 3.0
+    
+    # Batch size for pagination
+    max_results_per_page: 200
+
+# Output settings
+output:
+  format: "ndjson"  # newline-delimited JSON
+  include_manifest: true
+  include_cursor: true

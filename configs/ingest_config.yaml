@@ -1,0 +1,14 @@
+name: "nsclc-osimertinib-resistance-poc"
+sources:
+  pubmed:
+    since: "2015-01-01"
+    until: null
+    article_types: ["Journal Article", "Review"]
+    query:
+      must:
+        - "Lung Neoplasms[MeSH Terms] OR NSCLC OR 'non-small cell lung cancer'"
+        - "osimertinib OR AZD9291 OR Tagrisso"
+        - "resistance OR refractory OR 'drug resistance, neoplasm'"
+      should: []
+policies:
+  max_per_source: 10000
