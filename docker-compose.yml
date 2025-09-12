@@ -1,0 +1,56 @@
+version: "3.9"
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      - DATABASE_URL=postgresql://bra:bra_password@postgres:5432/bra
+      - OPENSEARCH_URL=http://opensearch:9200
+      - VLLM_URL=http://vllm:8001
+    ports: ["8000:8000"]
+    depends_on: [postgres, opensearch, vllm]
+    volumes:
+      - ./data:/app/data  # For local artifact storage
+    command: uvicorn bra.api.main:app --host 0.0.0.0 --port 8000 --reload
+
+  vllm:
+    image: docker.io/vllm/vllm-openai:latest
+    # For CPU-only dev, remove GPU args; for GPU add runtime & device requests
+    command: --model ${VLLM_MODEL} --port 8001 --host 0.0.0.0 --max-model-len 4096
+    env_file: .env
+    ports: ["8001:8001"]
+
+  postgres:
+    image: docker.io/library/postgres:15
+    environment:
+      POSTGRES_DB: bra
+      POSTGRES_USER: bra
+      POSTGRES_PASSWORD: bra_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./compose/postgres/init:/docker-entrypoint-initdb.d
+
+  opensearch:
+    image: docker.io/opensearchproject/opensearch:2.13.0
+    environment:
+      - discovery.type=single-node
+      - plugins.security.disabled=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports: ["9200:9200","9600:9600"]
+    volumes:
+      - osdata:/usr/share/opensearch/data
+      - ./compose/opensearch/opensearch.yml:/usr/share/opensearch/config/opensearch.yml
+      - ./compose/opensearch/init:/init
+
+  osdash:
+    image: docker.io/opensearchproject/opensearch-dashboards:2.13.0
+    environment:
+      - OPENSEARCH_HOSTS=["http://opensearch:9200"]
+      - OPENSEARCH_SECURITY_ENABLED=false
+    ports: ["5601:5601"]
+    depends_on: [opensearch]
+
+volumes:
+  pgdata:
+  osdata:

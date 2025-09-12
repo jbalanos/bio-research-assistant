@@ -1,0 +1,24 @@
+# OpenSearch configuration for Bio Research Assistant PoC I1
+# Single-node development setup with security disabled
+
+cluster.name: bra-opensearch
+node.name: bra-node-1
+
+# Network settings
+network.host: 0.0.0.0
+http.port: 9200
+
+# Discovery settings for single node
+discovery.type: single-node
+cluster.initial_master_nodes: ["bra-node-1"]
+
+# Security settings (disabled for development)
+plugins.security.disabled: true
+
+# Performance settings for development
+bootstrap.memory_lock: false
+indices.recovery.max_bytes_per_sec: 50mb
+indices.memory.index_buffer_size: 30%
+
+# Logging
+logger.level: INFO
