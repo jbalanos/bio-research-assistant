@@ -1,0 +1,1 @@
+"""Integration tests for Bio Research Assistant."""
