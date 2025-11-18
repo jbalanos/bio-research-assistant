@@ -130,3 +130,8 @@ logs/
 # Temporary files
 *.tmp
 *.temp
+
+# Develpoment files
+data/
+scripts/
+doc_ai/
